@@ -1,122 +1,260 @@
-# AI-MLP-neural-network-ep1
+# MLP from Scratch: OCR de Caracteres A–Z
 
-> **Integrantes do Grupo (EACH-USP | IA 2026 — Entrega 1: MLP):**
-> - **Guilherme Oliveira de Souza** — Nº USP: `14671388`
-> - **Paulo Rogerio Andrade de Oliveira** — Nº USP: `9365783`
-> - **Victor Hugo Antunes Valadares** — Nº USP: `14760317`
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-only-013243?logo=numpy&logoColor=white)
+![No DL frameworks](https://img.shields.io/badge/PyTorch%20%2F%20TF%20%2F%20sklearn-n%C3%A3o%20utilizados-lightgrey)
+![Test accuracy](https://img.shields.io/badge/acur%C3%A1cia%20no%20teste-85%2C38%25-success)
 
+Rede neural **Multilayer Perceptron** implementada **do zero**: feedforward, backpropagation, regra delta com momentum e early stopping escritos à mão em Python, sem PyTorch, TensorFlow ou scikit-learn. A rede classifica **26 letras tipográficas** a partir de imagens binárias de 120 pixels.
 
-Implementação de uma Rede Neural Multicamadas (MLP - Multi-Layer Perceptron) baseada no algoritmo Backpropagation com Gradiente Descendente de Laurene Fausett, com suporte a Momentum, Parada Antecipada (Early Stopping guiado por MSE) e Erro Alvo (Target MSE) para reconhecimento e classificação de caracteres (`CARACTERES COMPLETO`).
+| | |
+| :--- | :--- |
+| **Acurácia no teste** | **85,38%** (111/130 caracteres de fontes nunca vistas) |
+| **Acurácia na validação** | 87,09% |
+| **Tempo de treino** | **21,5 s** · 27 épocas (melhor modelo na época 22) |
+| **Momentum vs. GD puro** | convergência **4,4× mais rápida** (21,6 s vs. 95,0 s) |
+| **Topologia** | `120 → 48 → 26` · 7.082 parâmetros treináveis |
+
+> Toda a matemática (gradientes, atualização de pesos e critério de parada) está implementada explicitamente em [`src/core/models/`](src/core/models). NumPy aparece só na inicialização, na persistência e nas métricas. Os gráficos são gerados com matplotlib.
 
 ---
 
-## Como Começar
+## Sumário
 
-### Pré-requisitos e Instalação
+- [O problema](#o-problema)
+- [Arquitetura e matemática](#arquitetura-e-matemática)
+- [Resultados](#resultados)
+- [Quickstart](#quickstart)
+- [Validação da implementação](#validação-da-implementação)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Autores](#autores)
 
-Clone o repositório e configure o ambiente virtual Python:
+---
+
+## O problema
+
+Reconhecimento óptico de caracteres tipográficos (`data/CARACTERES COMPLETO/`):
+
+- **1.326 amostras**: 51 alfabetos completos (A–Z), cada um em uma fonte diferente.
+- **Entrada:** matriz de 10×12 pixels achatada em um vetor de **120 valores bipolares** $\{-1, +1\}$.
+- **Saída:** **one-hot bipolar** de 26 posições ($+1$ na classe correta e $-1$ nas demais).
+
+O particionamento é feito **por alfabeto**. Assim, o conjunto de teste contém só fontes que a rede nunca viu:
+
+| Conjunto | Amostras | Alfabetos | Uso |
+| :--- | ---: | ---: | :--- |
+| Treino | 832 | 32 | Ajuste dos pesos |
+| Validação | 364 | 14 | Early stopping e seleção de modelo |
+| Teste (fixo) | 130 | 5 | Avaliação final (últimos 5 alfabetos) |
+
+---
+
+## Arquitetura e matemática
+
+```mermaid
+flowchart LR
+    X["Entrada<br/>120 pixels bipolares"] -->|"V (121×48)<br/>pesos + bias"| Z["Camada oculta<br/>48 neurônios<br/>sigmoide bipolar"]
+    Z -->|"W (49×26)<br/>pesos + bias"| Y["Saída<br/>26 neurônios<br/>sigmoide bipolar"]
+    Y --> D{"argmax<br/>Winner-Takes-All"}
+    D --> L["Letra prevista<br/>A … Z"]
+```
+
+**Ativação: sigmoide bipolar**, com derivada expressa em termos da própria saída:
+
+$$f(x) = \frac{2}{1 + e^{-x}} - 1 \qquad f'(x) = \tfrac{1}{2}\,\big(1 + f(x)\big)\big(1 - f(x)\big)$$
+
+**Feedforward**
+
+$$z_j = f\Big(v_{0j} + \sum_i x_i\, v_{ij}\Big) \qquad y_k = f\Big(w_{0k} + \sum_j z_j\, w_{jk}\Big)$$
+
+**Backpropagation**: termos de erro da saída e da camada oculta:
+
+$$\delta_k = (t_k - y_k)\, f'(y_{in,k}) \qquad \delta_j = f'(z_{in,j}) \sum_k \delta_k\, w_{jk}$$
+
+**Regra delta com momentum** (treino online, amostra a amostra):
+
+$$\Delta w_{jk}(t) = \eta\, \delta_k\, z_j + \mu\, \Delta w_{jk}(t-1) \qquad w_{jk} \leftarrow w_{jk} + \Delta w_{jk}(t)$$
+
+**Early stopping com rollback de pesos.** A cada época, o MSE de validação é comparado com o melhor já visto. Quando melhora, os pesos são salvos (`best_weights`). Após `patience` épocas sem melhora, o treino para e a rede **volta para os pesos do melhor ponto**, e não fica com os da última época.
+
+| Hiperparâmetro | Valor do campeão |
+| :--- | :--- |
+| Neurônios ocultos ($p$) | 48 |
+| Taxa de aprendizado ($\eta$) | 0,005 |
+| Momentum ($\mu$) | 0,85 |
+| Patience | 5 épocas |
+| Inicialização | uniforme em $[-0{,}2,\ 0{,}2]$ · `SEED=42` (determinístico) |
+
+---
+
+## Resultados
+
+### Comparativo de cenários
+
+Partindo do campeão, cada cenário altera **uma única variável**:
+
+| # | Cenário | O que muda | Acurácia no teste | Δ vs. campeão |
+| :-: | :--- | :--- | :-: | :-: |
+| 1 | **Campeão** | momentum 0,85 + early stopping | **85,38%** | — |
+| 2 | GD puro | `MOMENTUM=0.0` | 83,85% | −1,53 pp · 119 épocas (**4,4× mais lento**) |
+| 3 | Sem early stopping | 80 épocas fixas, sem validação | 80,00% | −5,38 pp · 99,16% no treino (overfitting) |
+| 4 | Sem estratificação | split aleatório em vez de por alfabeto | 80,77% | −4,61 pp |
+| 5 | Ruído bipolar 15% | 15% dos pixels de treino invertidos | 76,92% | −8,46 pp |
+
+**Leitura:** o momentum acelera a convergência sem perder generalização. O early stopping com rollback é o que separa 85% de 80%, porque, sem ele, a rede memoriza o treino. E o split por alfabeto importa: com amostragem aleatória, letras da mesma fonte aparecem em treino e validação ao mesmo tempo, e a parada fica mal calibrada.
+
+### Busca de hiperparâmetros
+
+O campeão saiu de um funil de grid search em 4 etapas (topologia → patience → LR × momentum → zoom fino). O platô em torno de `LR=0.005, μ=0.85` é estável: no zoom fino, três configurações vizinhas empatam em 85,38%.
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/heatmap_lr_momentum.png" alt="Heatmap de acurácia: learning rate × momentum"/></td>
+    <td width="50%"><img src="assets/heatmap_zoom_fino.png" alt="Zoom fino no platô do campeão"/></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Interação learning rate × momentum</sub></td>
+    <td align="center"><sub>Zoom fino no platô do campeão</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/custo_computacional_h16_h48_h64.png" alt="Custo computacional por topologia" width="80%"/><br/>
+  <sub>Grid exploratório de topologia: H = 16 não passa de ~71% no teste, enquanto H = 48 e H = 64 chegam à mesma faixa (~84%).<br/>A etapa seguinte do funil seguiu com H = 48, que tem 25% menos parâmetros (7.082 vs. 9.434).</sub>
+</p>
+
+### Curvas de aprendizado
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/curva_campeao_early_stopping.png" alt="Curva do campeão com early stopping"/></td>
+    <td width="50%"><img src="assets/curva_sem_early_stopping.png" alt="Curva sem early stopping, 80 épocas"/></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Com</b> early stopping: para na época 27 e volta para os pesos da época 22</sub></td>
+    <td align="center"><sub><b>Sem</b> early stopping: 80 épocas, o treino chega a 99% e o teste cai para 80%</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/curva_gd_puro.png" alt="Curva do gradiente descendente puro" width="60%"/><br/>
+  <sub>GD puro (μ = 0): precisa de 119 épocas para chegar a um resultado inferior</sub>
+</p>
+
+### Matriz de confusão (teste, 130 amostras)
+
+<p align="center">
+  <img src="assets/matriz_confusao_campeao.png" alt="Matriz de confusão 26×26 do campeão" width="70%"/>
+</p>
+
+Os erros se concentram em pares visualmente próximos em fontes estilizadas (`A→R`, `B→R`, `H→M`, `I→J`, `X→K`). Letras como `S`, `T`, `V`, `Y` e `Z` acertam 100%.
+
+---
+
+## Quickstart
 
 ```bash
-cd AI-MLP-neural-network-ep1/
+git clone https://github.com/gui27souza/AI-MLP-neural-network-ep1.git
+cd AI-MLP-neural-network-ep1
 
-# Criação e ativação do ambiente virtual
-python3 -m venv venv
-source venv/bin/activate
-
-# Instalação das dependências
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
 
----
-
-## Divisão Oficial do Conjunto de Dados (`CARACTERES COMPLETO`)
-
-O dataset possui **1.326 caracteres** ($51$ alfabetos completos de $26$ letras `'A'..'Z'`, matrizes $10 \times 12 = 120$ pixels bipolares em $\{-1, +1\}$):
-1. **Conjunto de Teste (Fixo):** Os **últimos 130 exemplos** (índices `1196..1325`, equivalentes aos últimos 5 alfabetos completos) são isolados exclusivamente para avaliação final de teste e geração da Matriz de Confusão.
-2. **Base de Desenvolvimento (Primeiros 1.196 exemplos = 46 alfabetos):** Particionada entre **Treinamento** e **Validação** segundo `VAL_RATIO` (alinhada em múltiplos de 26 letras com `STRATIFIED=true` por padrão, ou sorteada sem estratificação com `STRATIFIED=false`). Quando `VAL_RATIO=0.0`, todas as 1.196 amostras são usadas no treinamento (treinamento completo sem parada antecipada).
-
----
-
-## Como Executar
-
-O projeto utiliza um `Makefile` e scripts `.sh` (`./run.sh` e `./run_grid.sh`) para gerenciar a execução e configuração dos hiperparâmetros.
-
-### 1. Teste de Mesa Oficial e Laboratório de Portas Lógicas
-
-Para validar a corretude matemática passo a passo contra o documento oficial da disciplina (`docs/exemplo-numerico-MLP.pdf`):
+### Reproduzir o campeão (cerca de 25 s)
 
 ```bash
-make lab_mesa_test
+make full_pipeline NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.005 \
+                   MOMENTUM=0.85 PATIENCE=5 VAL_RATIO=0.30 STRATIFIED=true SEED=42
 ```
 
-Para testar a convergência do algoritmo em problemas lineares e não-lineares clássicos (`AND`, `OR`, `XOR`):
+O comando treina, restaura os melhores pesos e avalia nos 130 exemplos de teste. Em seguida grava em `results/<modelo>/` o relatório textual, as curvas de aprendizado, a matriz de confusão, os pesos iniciais e finais (CSV), o histórico por época e as predições.
 
-```bash
-make lab_logic_gates NUM_EPOCHS=500
-```
+Para reproduzir os outros cenários, altere uma variável por vez: `MOMENTUM=0.0 PATIENCE=10` (GD puro), `VAL_RATIO=0.0 NUM_EPOCHS=80` (sem early stopping), `STRATIFIED=false` ou `NOISE_RATE=0.15`.
 
----
+### Comandos disponíveis
 
-### 2. Treinamento Principal e Pipeline Completo (Treino + Avaliação Oficial)
-
-Para executar o treinamento e imediatamente gerar todos os entregáveis oficiais (relatório textual, matriz de confusão, curvas de aprendizado e arquivos formatados do EP1 em `results/`):
-
-```bash
-./run.sh
-# ou via Makefile:
-make full_pipeline NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.025 MOMENTUM=0.55 PATIENCE=10 VAL_RATIO=0.2
-```
-
-#### Customizando Hiperparâmetros via Linha de Comando:
-
-```bash
-# Exemplo 1: Treinamento com Gradiente Descendente Puro (sem Momentum) e Parada Antecipada
-make full_pipeline NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.025 MOMENTUM=0.0 PATIENCE=10 VAL_RATIO=0.2
-
-# Exemplo 2: Treinamento Completo SEM Parada Antecipada (1.196 treino / 130 teste)
-make full_pipeline NUM_EPOCHS=60 HIDDEN_NEURONS=48 LEARN_RATE=0.025 MOMENTUM=0.55 VAL_RATIO=0.0
-
-# Exemplo 3: Parada Antecipada com amostragem aleatória sem estratificação (Slide 11)
-make full_pipeline NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.025 MOMENTUM=0.55 PATIENCE=10 VAL_RATIO=0.2 STRATIFIED=false
-
-# Exemplo 4: Treinamento com Data Augmentation Bipolar (5% de inversão de pixels)
-make full_pipeline NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.025 MOMENTUM=0.55 PATIENCE=10 VAL_RATIO=0.2 NOISE_RATE=0.05
-```
-
-| Parâmetro | Descrição |
+| Comando | O que faz |
 | :--- | :--- |
-| `NUM_EPOCHS` | Quantidade máxima de épocas de treinamento |
-| `LEARN_RATE` | Taxa de aprendizado da rede ($\alpha$ / $\eta$) |
-| `HIDDEN_NEURONS` | Quantidade de neurônios na camada escondida ($p$) |
-| `MOMENTUM` | Fator de momentum ($\mu$) para aceleração do gradiente (`0.0` = GD puro) |
-| `PATIENCE` | Número de épocas sem redução no **MSE de validação** para interromper o treino |
-| `TARGET_MSE` | Erro Quadrático Médio de treino alvo para parada antecipada |
-| `PRINT_INTERVAL` | Intervalo de épocas para exibição do progresso no terminal |
-| `VAL_RATIO` | Proporção das 1.196 amostras de desenvolvimento reservada para validação (`0.0` desativa validação) |
-| `STRATIFIED` | `true` (padrão) fatia em blocos completos de alfabeto (26 letras); `false` amostra aleatoriamente sem estratificação |
-| `SEED` | Semente pseudoaleatória para inicialização de pesos e embaralhamento (`42`) |
-| `NOISE_RATE` | Taxa de inversão aleatória de pixels no treino (`0.0` = limpo) |
-| `AUGMENT_COPIES` | Quantidade de cópias ruidosas geradas por amostra original de treino |
+| `make help` | Lista todos os comandos |
+| `make setup` | Cria `run.sh` e `run_grid.sh` locais a partir dos templates |
+| `make full_pipeline …` | Treino e avaliação completa (relatório, gráficos e CSVs) |
+| `make main …` | Só o treino (salva o checkpoint `.json` em `models/`) |
+| `make evaluate MODEL=<path.json>` | Avalia um checkpoint salvo |
+| `make full_grid_pipeline …` | Grid search e análise gráfica (heatmaps e sensibilidade) |
+| `make lab_mesa_test` | Teste de mesa numérico, passo a passo |
+| `make lab_logic_gates` | Convergência em AND, OR e XOR |
+
+Exemplo de grid search:
+
+```bash
+make full_grid_pipeline MAX_EPOCHS=120 VAL_RATIOS=0.2,0.3 HIDDEN_NEURONS=16,48,64 \
+                        LEARN_RATE=0.005,0.015,0.025 MOMENTUM=0.0,0.55,0.85 PATIENCE=5
+```
+
+<details>
+<summary><b>Variáveis de configuração</b></summary>
+
+| Variável | Descrição |
+| :--- | :--- |
+| `NUM_EPOCHS` | Máximo de épocas |
+| `LEARN_RATE` | Taxa de aprendizado ($\eta$) |
+| `HIDDEN_NEURONS` | Neurônios na camada oculta ($p$) |
+| `MOMENTUM` | Fator de momentum ($\mu$). `0.0` = GD puro |
+| `PATIENCE` | Épocas sem queda do MSE de validação até parar |
+| `TARGET_MSE` | MSE de treino alvo para parada |
+| `VAL_RATIO` | Fração das 1.196 amostras de desenvolvimento usada na validação. `0.0` desativa o early stopping |
+| `STRATIFIED` | `true` corta em alfabetos inteiros; `false` sorteia sem estratificação |
+| `NOISE_RATE` | Fração de pixels invertidos no data augmentation (`0.0` = limpo) |
+| `AUGMENT_COPIES` | Cópias ruidosas por amostra de treino |
+| `SEED` | Semente para pesos e embaralhamento (padrão `42`) |
+| `PRINT_INTERVAL` | Intervalo de épocas no log do terminal |
+
+No grid search, as listas são separadas por vírgula (`HIDDEN_NEURONS=16,48,64`) e há também `VAL_RATIOS`, `NOISE_RATES`, `MAX_EPOCHS` e `MIN_ACC_THRESHOLD`.
+
+</details>
 
 ---
 
-### 3. Busca em Grade (Grid Search + Análise Gráfica)
+## Validação da implementação
 
-Para executar uma busca automatizada sobre combinações de hiperparâmetros com relatório consolidado (`summary.csv`, `ANALISE_GRID_SEARCH.md` e gráficos comparativos):
+Antes de qualquer experimento, a implementação é validada em dois níveis:
 
-```bash
-./run_grid.sh
-# ou via Makefile:
-make full_grid_pipeline MAX_EPOCHS=120 VAL_RATIOS=0.2,0.3 HIDDEN_NEURONS=16,48,64 LEARN_RATE=0.005,0.015,0.025 MOMENTUM=0.0,0.55,0.85 PATIENCE=10
+- **Teste de mesa (`make lab_mesa_test`).** Reproduz um exemplo numérico de referência (rede 2-3-2, sigmoide binária, $\eta = 0{,}5$) e compara $z$, $y$, $\delta_k$, $\delta_j$ e as matrizes $W$ e $V$ atualizadas, com 4 casas decimais. Todos os valores batem.
+- **Portas lógicas (`make lab_logic_gates`).** AND e OR, que são linearmente separáveis, são resolvidos por uma única camada. **XOR** exige a camada oculta (rede 2-2-1) e chega a 100% de acerto nas 1.000 épocas padrão.
+
+O pipeline inteiro é **determinístico** (`SEED=42` para inicialização e embaralhamento), então os mesmos hiperparâmetros produzem exatamente os mesmos pesos e métricas.
+
+---
+
+## Estrutura do repositório
+
+```
+src/
+├── core/
+│   ├── models/          # Layer e MLP: feedforward, backprop, regra delta + momentum, argmax
+│   ├── funcs/           # Sigmoides binária e bipolar (e derivadas)
+│   └── initial_weights.py
+├── training/            # Orchestrator (épocas, early stopping, rollback) e config via env vars
+├── data/                # DatasetLoader (split estratificado ou aleatório) e ruído bipolar
+├── experiments/         # Grid search e relatório consolidado
+├── persistence/         # Checkpoints .json e exportação de pesos .csv
+└── main.py
+lab/
+├── evaluation/          # Métricas, matriz de confusão, curvas e relatórios
+├── analysis/            # Heatmaps e sensibilidade do grid search
+├── logic_gates/         # AND / OR / XOR
+└── mesa_test/           # Teste de mesa numérico
+data/                    # CARACTERES COMPLETO, caracteres-Fausett, portas lógicas
+assets/                  # Gráficos usados neste README
 ```
 
 ---
 
-## Modelos, Checkpoints e Entregáveis Oficiais
+## Autores
 
-Ao final do treinamento, a rede restaura os pesos da época de **menor MSE de validação**, avalia os **130 exemplos fixos de teste**, salva o checkpoint JSON em `models/` e exporta em `results/<MODELO>/saidas_oficiais/`:
-- `hiperparametros.txt`: Arquitetura, inicialização, divisão Treino/Validação/Teste e métricas alcançadas.
-- `pesos_iniciais.csv` (`+ _V.csv, _W.csv`): Matrizes iniciais no padrão de Fausett (coluna 0 = bias).
-- `pesos_finais.csv` (`+ _V.csv, _W.csv`): Matrizes finais treinadas no padrão de Fausett.
-- `historico_erro_treinamento.csv`: Evolução de MSE e acurácia por época.
-- `saidas_teste_continuas.csv` e `saidas_teste_discretas.csv`: Saídas produzidas para cada um dos 130 dados de teste.
+- **Guilherme Oliveira de Souza**
+- **Paulo Rogerio Andrade de Oliveira**
+- **Victor Hugo Antunes Valadares**
+
+Desenvolvido originalmente como projeto da disciplina de Inteligência Artificial da EACH-USP (2026), com base no algoritmo de backpropagation descrito em *Fundamentals of Neural Networks* (Laurene Fausett). O estado exato da entrega acadêmica está preservado na tag [`v1.0-entrega-usp`](https://github.com/gui27souza/AI-MLP-neural-network-ep1/tree/v1.0-entrega-usp).
