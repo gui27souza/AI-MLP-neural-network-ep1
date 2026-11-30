@@ -161,7 +161,7 @@ def plot_hyperparam_sensitivity(rows: list[dict], output_path: str) -> str | Non
         axes_list[idx].axis("off")
 
     plt.suptitle(
-        "Analise de Sensibilidade por Hiperparametro (Validacao vs Teste Oficial 130 Amostras)",
+        "Analise de Sensibilidade por Hiperparametro (Validacao vs Teste, 130 Amostras Fixas)",
         fontsize=13,
         fontweight="bold",
         y=1.02,
@@ -419,8 +419,3 @@ def plot_all_grid_visualizations(rows: list[dict], target_dir: str) -> dict[str,
         generated["heatmaps"] = res_heat
 
     return generated
-
-
-def plot_grid_search_insights(rows: list[dict], output_path: str) -> str:
-    """Funcao de compatibilidade que redireciona para plot_global_insights."""
-    return plot_global_insights(rows, output_path)

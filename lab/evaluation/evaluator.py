@@ -111,7 +111,7 @@ class MLPEvaluator:
         return plot_confusion_matrix(eval_results, self.model_filename, target_dir)
 
     def export_official_deliverables(self, eval_results: dict, output_dir: str | None = None) -> str:
-        target_dir = output_dir if output_dir is not None else os.path.join(self.output_dir, "saidas_oficiais")
+        target_dir = output_dir if output_dir is not None else os.path.join(self.output_dir, "saidas")
         return export_official_deliverables(self.raw_data, self.mlp, eval_results, target_dir)
 
 

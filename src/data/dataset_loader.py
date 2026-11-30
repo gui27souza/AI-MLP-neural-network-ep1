@@ -14,7 +14,7 @@ class DatasetLoader:
     - Saídas (Y_letra.txt): 1.326 rótulos categóricos ('A' a 'Z'), codificados em
       vetores One-Hot Bipolar de 26 posições (+1.0 na classe ativa e -1.0 nas demais).
 
-    Particionamento Oficial (conforme data/CARACTERES COMPLETO/README.md):
+    Particionamento (conforme data/CARACTERES COMPLETO/README.md):
     1. Conjunto de Teste (Fixo): Os últimos 130 exemplos (índices 1196 a 1325, equivalentes
        aos últimos 5 alfabetos completos: 5 x 26 = 130) pertencem exclusivamente ao Teste.
     2. Base de Desenvolvimento (Primeiros 1.196 exemplos = 46 alfabetos completos):

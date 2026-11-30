@@ -221,17 +221,3 @@ class MLPPersister:
                 "weights": out_arr[:, 1:].tolist(),
             },
         }
-
-    @staticmethod
-    def load_initial_weights(filepath: str) -> dict:
-        """Carrega pesos iniciais salvos de um arquivo JSON."""
-        with open(filepath, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if "initial_weights" in data and data["initial_weights"]:
-            return data["initial_weights"]
-        if "hidden_layers" in data and "output_layer" in data:
-            return {
-                "hidden_layers": data["hidden_layers"],
-                "output_layer": data["output_layer"],
-            }
-        raise ValueError(f"Estrutura de pesos invalida: {filepath}")

@@ -4,7 +4,7 @@ venv/
 *.pyc
 .DS_Store
 
-# Scripts locais gerados por `make setup`
+# Scripts locais de execução
 /run.sh
 /run_grid.sh
 

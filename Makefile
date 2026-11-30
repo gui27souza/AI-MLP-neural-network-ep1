@@ -4,41 +4,36 @@
 
 PYTHON ?= $(if $(wildcard venv/bin/python),venv/bin/python,python3)
 
-.PHONY: help setup main lab_logic_gates lab_mesa_test grid_search evaluate evaluate_grid full_pipeline full_grid_pipeline
+.PHONY: help main lab_logic_gates lab_mesa_test grid_search evaluate evaluate_grid full_pipeline full_grid_pipeline
 
 # ==============================================================================
-#  Ajuda e Setup
+#  Ajuda
 # ==============================================================================
 
 help:
 	@echo
-	@echo "== AI MLP Neural Network =="
+	@echo "== MLP from Scratch: OCR A-Z =="
 	@echo
-	@echo "====> setup -> cria os scripts locais run.sh e run_grid.sh a partir dos templates"
-	@echo "      Ex: make setup"
+	@echo "====> full_pipeline -> treino + avaliacao completa (relatorio, graficos, CSVs em results/)"
+	@echo "      Ex: make full_pipeline NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.005 MOMENTUM=0.85 PATIENCE=5 VAL_RATIO=0.30"
 	@echo
-	@echo "====> main -> executa o treinamento no CARACTERES COMPLETO"
-	@echo "      Ex: make main NUM_EPOCHS=50 LEARN_RATE=0.02 HIDDEN_NEURONS=64 MOMENTUM=0.7 VAL_RATIO=0.3"
+	@echo "====> main -> apenas treino (checkpoint .json em models/)"
+	@echo "      Ex: make main NUM_EPOCHS=120 HIDDEN_NEURONS=48 LEARN_RATE=0.005 MOMENTUM=0.85 PATIENCE=5 VAL_RATIO=0.30"
 	@echo
-	@echo "====> lab_logic_gates -> executa as portas lógicas"
+	@echo "====> evaluate -> avalia um checkpoint salvo (matriz de confusao, curvas, relatorio)"
+	@echo "      Ex: make evaluate MODEL=models/mlp_caracteres_acc85.4_h48.json"
+	@echo
+	@echo "====> full_grid_pipeline -> grid search + analise grafica (heatmaps e sensibilidade)"
+	@echo "      Ex: make full_grid_pipeline MAX_EPOCHS=120 VAL_RATIOS=0.3 HIDDEN_NEURONS=16,48,64 LEARN_RATE=0.005,0.025 MOMENTUM=0.0,0.85 PATIENCE=5"
+	@echo
+	@echo "====> grid_search -> apenas o grid search (modelos em models/grid_search/)"
+	@echo "====> evaluate_grid -> analise grafica de um grid ja executado"
+	@echo "      Ex: make evaluate_grid DIR=models/grid_search/<pasta>"
+	@echo
+	@echo "====> lab_mesa_test -> valida o backpropagation contra um exemplo numerico de referencia"
+	@echo "====> lab_logic_gates -> convergencia em AND, OR e XOR"
 	@echo "      Ex: make lab_logic_gates NUM_EPOCHS=1000"
 	@echo
-	@echo "====> lab_mesa_test -> valida o backpropagation contra um exemplo numérico de referência"
-	@echo "      Ex: make lab_mesa_test"
-	@echo
-	@echo "====> grid_search -> executa a busca em grade de hiperparâmetros"
-	@echo "      Ex: ./run_grid.sh ou make grid_search MAX_EPOCHS=120 HIDDEN_NEURONS=16,48 LEARN_RATE=0.01 MOMENTUM=0.5 PATIENCE=6 VAL_RATIOS=0.3"
-	@echo
-	@echo "====> evaluate -> avalia um modelo salvo (matriz de confusao e curvas)"
-	@echo "      Ex: make evaluate MODEL=models/grid_search/h80_acc86.4_.../gs_h80_...json"
-	@echo
-	@echo "====> full_pipeline -> executa treino completo (main) e avaliacao automatica (evaluate)"
-	@echo "      Ex: ./run.sh"
-	@echo
-
-setup:
-	@if [ ! -f run.sh ]; then cp run.example.sh run.sh && chmod +x run.sh && echo "Criado run.sh a partir do template."; else echo "run.sh ja existe."; fi
-	@if [ ! -f run_grid.sh ]; then cp run_grid.example.sh run_grid.sh && chmod +x run_grid.sh && echo "Criado run_grid.sh a partir do template."; else echo "run_grid.sh ja existe."; fi
 
 main:
 	@NUM_EPOCHS="$(NUM_EPOCHS)" \
@@ -57,6 +52,7 @@ main:
 
 lab_logic_gates:
 	@NUM_EPOCHS="$(or $(NUM_EPOCHS),1000)" \
+	SEED="$(SEED)" \
 	$(PYTHON) -m lab.logic_gates.logic_gates
 
 lab_mesa_test:

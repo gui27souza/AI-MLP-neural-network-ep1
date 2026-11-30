@@ -177,7 +177,6 @@ Para reproduzir os outros cenários, altere uma variável por vez: `MOMENTUM=0.0
 | Comando | O que faz |
 | :--- | :--- |
 | `make help` | Lista todos os comandos |
-| `make setup` | Cria `run.sh` e `run_grid.sh` locais a partir dos templates |
 | `make full_pipeline …` | Treino e avaliação completa (relatório, gráficos e CSVs) |
 | `make main …` | Só o treino (salva o checkpoint `.json` em `models/`) |
 | `make evaluate MODEL=<path.json>` | Avalia um checkpoint salvo |
@@ -221,7 +220,7 @@ No grid search, as listas são separadas por vírgula (`HIDDEN_NEURONS=16,48,64`
 Antes de qualquer experimento, a implementação é validada em dois níveis:
 
 - **Teste de mesa (`make lab_mesa_test`).** Reproduz um exemplo numérico de referência (rede 2-3-2, sigmoide binária, $\eta = 0{,}5$) e compara $z$, $y$, $\delta_k$, $\delta_j$ e as matrizes $W$ e $V$ atualizadas, com 4 casas decimais. Todos os valores batem.
-- **Portas lógicas (`make lab_logic_gates`).** AND e OR, que são linearmente separáveis, são resolvidos por uma única camada. **XOR** exige a camada oculta (rede 2-2-1) e chega a 100% de acerto nas 1.000 épocas padrão.
+- **Portas lógicas (`make lab_logic_gates`).** AND e OR, que são linearmente separáveis, são resolvidos por uma única camada. **XOR** exige a camada oculta (rede 2-2-1) e chega a 100% de acerto em 1.000 épocas com a semente padrão (`SEED=42`). Algumas outras sementes prendem a rede num mínimo local, que é o comportamento clássico do XOR com só 2 neurônios ocultos.
 
 O pipeline inteiro é **determinístico** (`SEED=42` para inicialização e embaralhamento), então os mesmos hiperparâmetros produzem exatamente os mesmos pesos e métricas.
 
@@ -234,7 +233,8 @@ src/
 ├── core/
 │   ├── models/          # Layer e MLP: feedforward, backprop, regra delta + momentum, argmax
 │   ├── funcs/           # Sigmoides binária e bipolar (e derivadas)
-│   └── initial_weights.py
+│   ├── builder.py       # build_mlp(): monta a rede 120 → H → 26
+│   └── initial_weights.py # Pesos iniciais determinísticos por arquitetura
 ├── training/            # Orchestrator (épocas, early stopping, rollback) e config via env vars
 ├── data/                # DatasetLoader (split estratificado ou aleatório) e ruído bipolar
 ├── experiments/         # Grid search e relatório consolidado
@@ -245,7 +245,7 @@ lab/
 ├── analysis/            # Heatmaps e sensibilidade do grid search
 ├── logic_gates/         # AND / OR / XOR
 └── mesa_test/           # Teste de mesa numérico
-data/                    # CARACTERES COMPLETO, caracteres-Fausett, portas lógicas
+data/CARACTERES COMPLETO # X.txt (pixels), Y_letra.txt (rótulos), X_png.zip (imagens)
 assets/                  # Gráficos usados neste README
 ```
 

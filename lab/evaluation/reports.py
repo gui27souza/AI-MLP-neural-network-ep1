@@ -8,7 +8,7 @@ def build_report_text(model_name: str, eval_results: dict) -> str:
         "=" * 78,
         f"  RELATORIO DE AVALIACAO DO MODELO: {model_name}",
         "=" * 78,
-        f"  Conjunto de Teste Oficial   : {eval_results['num_samples']} amostras fixas (ultimos 5 alfabetos, indices 1196..1325)",
+        f"  Conjunto de Teste (fixo)    : {eval_results['num_samples']} amostras fixas (ultimos 5 alfabetos, indices 1196..1325)",
         f"  Acuracia no Teste           : {eval_results['overall_accuracy']:.2f}%",
         f"  MSE no Teste                : {eval_results['overall_mse']:.5f}",
         "-" * 78,

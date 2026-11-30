@@ -166,27 +166,6 @@ class Layer:
                 self.weights[i_neuron][j_input] += delta_w
                 self.last_delta_weights[i_neuron][j_input] = delta_w
 
-    def backward(
-        self,
-        next_layer_deltas: list[float],
-        next_layer_weights: list[list[float]],
-        learn_rate: float,
-        momentum: float = 0.0,
-    ) -> list[float]:
-        """
-        Calcula os deltas da camada escondida e aplica imediatamente a atualização de pesos.
-        """
-        current_layer_deltas = self.compute_hidden_deltas(
-            next_layer_deltas=next_layer_deltas,
-            next_layer_weights=next_layer_weights,
-        )
-        self.update_weights(
-            deltas=current_layer_deltas,
-            learn_rate=learn_rate,
-            momentum=momentum,
-        )
-        return current_layer_deltas
-
     # =========================================================================
     #  GERENCIAMENTO DE ESTADO E CHECKPOINTS
     # =========================================================================

@@ -3,9 +3,7 @@
 from datetime import datetime
 from itertools import product
 
-from src.core.funcs import sigmoide_bipolar, deriv_sigmoide_bipolar
-from src.core.initial_weights import get_initial_weights
-from src.core.models import Layer, MLP
+from src.core.builder import build_mlp
 from src.data.data_augmentation import augment_bipolar_dataset
 from src.data.dataset_loader import DatasetLoader
 from src.experiments.grid_reporter import GridSearchReporter
@@ -43,29 +41,13 @@ def pipeline(
     num_inputs = len(train_x[0])
     num_outputs = len(train_y[0])
 
-    hidden_layer = Layer(
+    mlp = build_mlp(
         num_inputs=num_inputs,
-        num_neurons=hidden_neurons,
-        activation_func=sigmoide_bipolar,
-        derivative_activation=deriv_sigmoide_bipolar,
-    )
-
-    init_weights = get_initial_weights(
+        num_outputs=num_outputs,
         hidden_neurons=hidden_neurons,
-        num_inputs=num_inputs,
-        num_outputs=num_outputs,
-        seed=seed if seed is not None else 42,
-    )
-
-    mlp = MLP(
-        num_inputs=num_inputs,
-        num_outputs=num_outputs,
         learn_rate=learn_rate,
-        hidden_layers=[hidden_layer],
-        output_activation=sigmoide_bipolar,
-        output_deriv_activation=deriv_sigmoide_bipolar,
         momentum=momentum,
-        initial_weights=init_weights,
+        seed=seed if seed is not None else 42,
     )
 
     orch = Orchestrator(

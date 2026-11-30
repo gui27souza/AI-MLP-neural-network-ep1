@@ -269,10 +269,6 @@ class MLP:
             layer.set_weights(layer_state)
         self.output_layer.set_weights(state["output_layer"])
 
-    def reset_to_initial_weights(self) -> None:
-        """Restaura a rede neural para os seus pesos iniciais e zera os deltas de momentum."""
-        self.set_weights(self.initial_weights)
-
     def set_initial_weights(self, weights: dict) -> None:
         """Define e aplica os pesos iniciais da rede a partir de um dicionário de estado."""
         if not isinstance(weights, dict):

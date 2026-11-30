@@ -1,14 +1,20 @@
 import os
 
+import numpy as np
+
 from src.core.funcs import sigmoide_bipolar, deriv_sigmoide_bipolar
 from src.core.models import Layer, MLP
 from src.training.orchestrator import Orchestrator
 
 
 NUM_EPOCHS = int(os.environ["NUM_EPOCHS"])
+SEED = int(os.environ.get("SEED") or 42)
 
 
 if __name__ == "__main__":
+    # Os pesos iniciais destas redes são sorteados por np.random; fixar a semente
+    # torna a convergência reprodutível (a rede 2-2-1 do XOR pode cair em mínimo local).
+    np.random.seed(SEED)
 
     inputs = [
         [-1.0, -1.0],

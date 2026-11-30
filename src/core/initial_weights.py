@@ -42,7 +42,3 @@ def get_initial_weights(
             "weights": out_weights,
         },
     }
-
-
-# Alias para compatibilidade retroativa
-get_grid_search_initial_weights = get_initial_weights

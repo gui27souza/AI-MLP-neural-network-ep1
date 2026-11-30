@@ -1,8 +1,6 @@
 # ===== IMPORTS ==============================
 
-from src.core.funcs import sigmoide_bipolar, deriv_sigmoide_bipolar
-from src.core.initial_weights import get_initial_weights
-from src.core.models import Layer, MLP
+from src.core.builder import build_mlp
 from src.data.dataset_loader import DatasetLoader
 from src.persistence.mlp_persister import MLPPersister
 from src.training.config import TrainConfig
@@ -30,33 +28,13 @@ if __name__ == "__main__":
     num_outputs = len(train_y[0])
 
     # == Construção do modelo ====
-    hidden_layer = Layer(
-        num_inputs=num_inputs,
-        num_neurons=cfg.hidden_neurons,
-        activation_func=sigmoide_bipolar,
-        derivative_activation=deriv_sigmoide_bipolar,
-    )
-
-    init_weights = (
-        get_initial_weights(
-            hidden_neurons=cfg.hidden_neurons,
-            num_inputs=num_inputs,
-            num_outputs=num_outputs,
-            seed=cfg.seed if cfg.seed is not None else 42,
-        )
-        if cfg.seed is not None
-        else None
-    )
-
-    mlp = MLP(
+    mlp = build_mlp(
         num_inputs=num_inputs,
         num_outputs=num_outputs,
+        hidden_neurons=cfg.hidden_neurons,
         learn_rate=cfg.learn_rate,
-        hidden_layers=[hidden_layer],
-        output_activation=sigmoide_bipolar,
-        output_deriv_activation=deriv_sigmoide_bipolar,
         momentum=cfg.momentum,
-        initial_weights=init_weights,
+        seed=cfg.seed,
     )
 
     # == Preparação do orquestrador ====
