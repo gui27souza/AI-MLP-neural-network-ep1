@@ -1,7 +1,13 @@
 venv/
+.venv/
 **/__pycache__
-models/.latest_model.txt
-models/grid_search/.latest_grid.txt
-run.sh
-run_grid.sh
+*.pyc
 .DS_Store
+
+# Scripts locais gerados por `make setup`
+/run.sh
+/run_grid.sh
+
+# Saídas geradas pelo pipeline (checkpoints, relatórios, gráficos)
+/models/
+/results/

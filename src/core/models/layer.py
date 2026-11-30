@@ -7,15 +7,9 @@ class Layer:
     """
     Representa uma camada neural densa (Camada Escondida V ou Camada de Saída W).
 
-    Nomenclatura teórica (Fausett, Seção 6.1.2 / Material de Aula):
+    Nomenclatura teórica (Fausett, Seção 6.1.2):
     - Camada Escondida (p neurônios, n entradas): z_in_j = v_0j + Σ_i(x_i*v_ij), z_j = f(z_in_j)
     - Camada de Saída  (m neurônios, p entradas): y_in_k = w_0k + Σ_j(z_j*w_jk), y_k = f(y_in_k)
-
-    Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-    - Guilherme Oliveira de Souza (Nº USP: 14671388)
-    - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-    - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-
     """
 
     def __init__(
@@ -59,7 +53,7 @@ class Layer:
         self.last_delta_bias: list[float] = [0.0 for _ in range(num_neurons)]
 
     # =========================================================================
-    #  PROPAGAÇÃO DIRETA (FEEDFORWARD — Slide 3)
+    #  PROPAGAÇÃO DIRETA (FEEDFORWARD)
     # =========================================================================
 
     def compute_net_input(self, i_neuron: int, inputs: list[float]) -> float:
@@ -96,14 +90,14 @@ class Layer:
         return outputs
 
     # =========================================================================
-    #  RETROPROPAGAÇÃO DO ERRO (BACKPROPAGATION — Slides 4 e 5)
+    #  RETROPROPAGAÇÃO DO ERRO (BACKPROPAGATION)
     # =========================================================================
 
     def compute_output_deltas(
         self, target: list[float], outputs: list[float]
     ) -> list[float]:
         """
-        Calcula o termo de informação de erro para a camada de saída (Passo 6 de Fausett — Slide 4):
+        Calcula o termo de informação de erro para a camada de saída (Passo 6 de Fausett):
         δ_k = (t_k - y_k) * f'(y_in_k)
         """
         output_deltas: list[float] = []
@@ -118,7 +112,7 @@ class Layer:
         next_layer_weights: list[list[float]],
     ) -> list[float]:
         """
-        Calcula a contribuição do erro na camada escondida (Passo 7 de Fausett — Slide 5):
+        Calcula a contribuição do erro na camada escondida (Passo 7 de Fausett):
         1. Soma ponderada dos erros da camada seguinte: δ_in_j = Σ_k (δ_k * w_jk)
         2. Multiplicação pela derivada da ativação:     δ_j = δ_in_j * f'(z_in_j)
         """
@@ -138,7 +132,7 @@ class Layer:
         return hidden_deltas
 
     # =========================================================================
-    #  ATUALIZAÇÃO DE PESOS SINÁPTICOS (REGRA DELTA — Slide 6)
+    #  ATUALIZAÇÃO DE PESOS SINÁPTICOS (REGRA DELTA)
     # =========================================================================
 
     def update_weights(
@@ -149,7 +143,7 @@ class Layer:
     ) -> None:
         """
         Atualiza os pesos sinápticos e biases da camada via Gradiente Descendente
-        (Passo 8 de Fausett — Slide 6), com suporte opcional a termo de Momentum (μ):
+        (Passo 8 de Fausett), com suporte opcional a termo de Momentum (μ):
         - Bias:  Δw_0 = α * δ + μ * Δw_0(t-1)       =>  w_0 <- w_0 + Δw_0
         - Pesos: Δw_ji = α * δ * x_i + μ * Δw_ji(t-1) =>  w_ji <- w_ji + Δw_ji
         """

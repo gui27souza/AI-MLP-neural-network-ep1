@@ -12,7 +12,7 @@ from src.persistence.mlp_persister import MLPPersister
 
 
 class MLPEvaluator:
-    """Orquestrador de avaliacao de modelos persistidos, relatorios, graficos e entregas oficiais."""
+    """Orquestrador de avaliacao de modelos persistidos, relatorios, graficos e artefatos de saida."""
 
     @staticmethod
     def _resolve_unique_dir(dir_path: str) -> str:
@@ -134,10 +134,3 @@ if __name__ == "__main__":
     evaluator.plot_learning_curves(results)
     evaluator.plot_confusion_matrix(results)
     evaluator.export_official_deliverables(results)
-
-# ==============================================================================
-# Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-# - Guilherme Oliveira de Souza (Nº USP: 14671388)
-# - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-# - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-# ==============================================================================

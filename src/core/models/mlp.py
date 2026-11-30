@@ -8,15 +8,9 @@ class MLP:
     """
     Rede Neural Artificial Multilayer Perceptron (MLP) — Backpropagation com GD (Fausett 6.1.2).
 
-    Estrutura Arquitetural (Slide 2):
+    Estrutura Arquitetural:
     - Camada de Entrada (n=120 pixels) -> Camada Escondida (p neurônios, matriz V)
     - Camada de Saída (m=26 classes 'A'..'Z', matriz W).
-
-    Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-    - Guilherme Oliveira de Souza (Nº USP: 14671388)
-    - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-    - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-
     """
 
     def __init__(
@@ -76,12 +70,12 @@ class MLP:
             self.initial_weights = self.get_weights()
 
     # =========================================================================
-    #  FEEDFORWARD, CÁLCULO DO ERRO E RECONHECIMENTO (Slides 3 e 7)
+    #  FEEDFORWARD, CÁLCULO DO ERRO E RECONHECIMENTO
     # =========================================================================
 
     def predict(self, inputs: list[float]) -> list[float]:
         """
-        Executa a fase de Feedforward completa da rede (Passos 3, 4 e 5 de Fausett — Slide 3):
+        Executa a fase de Feedforward completa da rede (Passos 3, 4 e 5 de Fausett):
         Propaga o vetor de entrada x pela(s) camada(s) escondida(s) até a camada de saída.
         """
         if len(inputs) != self.num_inputs:
@@ -97,7 +91,7 @@ class MLP:
 
     def predict_class(self, outputs: list[float]) -> int:
         """
-        Procedimento de decisão para reconhecimento de caractere (Slide 7):
+        Procedimento de decisão para reconhecimento de caractere:
         Aplica a regra Winner-Takes-All (argmax), selecionando o índice do neurônio
         de saída k com maior valor de ativação contínua y_k.
         """
@@ -118,7 +112,7 @@ class MLP:
     @staticmethod
     def compute_mse(outputs_arr: np.ndarray, targets_arr: np.ndarray) -> float:
         """
-        Calcula o Erro Quadrático Médio (MSE) na saída da rede neural (Slide 3 e Slide 11):
+        Calcula o Erro Quadrático Médio (MSE) na saída da rede neural:
         MSE = média de (t_k - y_k)^2 sobre todas as amostras e neurônios de saída.
         """
         return float(np.mean((targets_arr - outputs_arr) ** 2))
@@ -154,7 +148,7 @@ class MLP:
         return mse, acc
 
     # =========================================================================
-    #  TREINAMENTO ONLINE E BACKPROPAGATION (Slides 4, 5 e 6)
+    #  TREINAMENTO ONLINE E BACKPROPAGATION
     # =========================================================================
 
     def run_epoch(
@@ -196,7 +190,7 @@ class MLP:
         self, target: list[float], outputs: list[float]
     ) -> list[float]:
         """
-        Passo 6 de Fausett (Slide 4) — Erro na camada de saída:
+        Passo 6 de Fausett — Erro na camada de saída:
         δ_k = (t_k - y_k) * f'(y_in_k)
         """
         return self.output_layer.compute_output_deltas(target, outputs)
@@ -205,7 +199,7 @@ class MLP:
         self, output_deltas: list[float]
     ) -> list[list[float]]:
         """
-        Passo 7 de Fausett (Slide 5) — Contribuição do erro na(s) camada(s) escondida(s):
+        Passo 7 de Fausett — Contribuição do erro na(s) camada(s) escondida(s):
         δ_in_j = Σ_k (δ_k * w_jk)  =>  δ_j = δ_in_j * f'(z_in_j)
         Calculado usando os pesos atuais (antes da atualização do Passo 8).
         """
@@ -230,7 +224,7 @@ class MLP:
         hidden_deltas_per_layer: list[list[float]],
     ) -> None:
         """
-        Passo 8 de Fausett (Slide 6) — Atualização dos pesos sinápticos e biases:
+        Passo 8 de Fausett — Atualização dos pesos sinápticos e biases:
         Aplica a regra Delta (Gradiente Descendente + Momentum opcional) na camada
         de saída (matriz W) e na(s) camada(s) escondida(s) (matriz V).
         """

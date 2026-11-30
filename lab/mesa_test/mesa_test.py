@@ -1,8 +1,8 @@
 """
-Verificação oficial do Teste de Mesa da disciplina (docs/exemplo-numerico-MLP.pdf).
+Teste de mesa determinístico do Backpropagation.
 
-Reproduz exatamente o Exemplo Numérico da Seção 3 do documento de apoio dos professores
-André Paulino de Lima e Sarajane Marques Peres (EACH-USP), validando cada passo
+Reproduz exatamente o Exemplo Numérico da Seção 3 do material de apoio
+"Exemplo numérico de MLP" (André Paulino de Lima e Sarajane Marques Peres), validando cada passo
 modular da implementação de `Layer` e `MLP`:
   - Seção 3.1: Propagação direta (Feedforward) -> saídas z da camada escondida e y da saída
   - Seção 3.2: Termo de erro δ_k e ajustes ΔW na camada de saída
@@ -17,7 +17,7 @@ from src.persistence.mlp_persister import MLPPersister
 
 def run_mesa_test() -> None:
     print("=" * 76)
-    print("  VERIFICAÇÃO DO TESTE DE MESA OFICIAL (docs/exemplo-numerico-MLP.pdf)")
+    print("  VERIFICAÇÃO DO TESTE DE MESA (EXEMPLO NUMÉRICO DE REFERÊNCIA)")
     print("=" * 76)
 
     # Topologia do exemplo numérico (Seção 3, Figura 3):
@@ -40,7 +40,7 @@ def run_mesa_test() -> None:
         momentum=0.0,
     )
 
-    # Pesos iniciais V e W definidos na página 6 do PDF (coluna 0 = bias):
+    # Pesos iniciais V e W definidos na página 6 do exemplo de referência (coluna 0 = bias):
     # V (3 x 3):
     #   [-0.1,  0.1, -0.1]
     #   [-0.1,  0.1,  0.1]
@@ -75,9 +75,9 @@ def run_mesa_test() -> None:
 
     print("\n[Seção 3.1] Cálculo da saída da rede neural (Forward Step):")
     print(f"  z calculado (camada escondida) : {[round(v, 4) for v in z_out]}")
-    print(f"  z esperado no PDF              : {expected_z}")
+    print(f"  z esperado (referência)        : {expected_z}")
     print(f"  y calculado (camada de saída)  : {[round(v, 4) for v in y_out]}")
-    print(f"  y esperado no PDF              : {expected_y}")
+    print(f"  y esperado (referência)        : {expected_y}")
 
     assert [round(v, 4) for v in z_out] == expected_z, "Divergência em z!"
     assert [round(v, 4) for v in y_out] == expected_y, "Divergência em y!"
@@ -126,16 +126,9 @@ def run_mesa_test() -> None:
     assert v_updated == expected_v_updated, "Divergência na matriz V atualizada!"
 
     print("\n" + "=" * 76)
-    print("  SUCESSO: Todos os valores bateram 100% (4 casas decimais) com o PDF!")
+    print("  SUCESSO: Todos os valores bateram 100% (4 casas decimais) com o exemplo de referência!")
     print("=" * 76)
 
 
 if __name__ == "__main__":
     run_mesa_test()
-
-# ==============================================================================
-# Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-# - Guilherme Oliveira de Souza (Nº USP: 14671388)
-# - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-# - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-# ==============================================================================

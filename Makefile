@@ -21,9 +21,9 @@ help:
 	@echo "      Ex: make main NUM_EPOCHS=50 LEARN_RATE=0.02 HIDDEN_NEURONS=64 MOMENTUM=0.7 VAL_RATIO=0.3"
 	@echo
 	@echo "====> lab_logic_gates -> executa as portas lógicas"
-	@echo "      Ex: make lab_logic_gates NUM_EPOCHS=500"
+	@echo "      Ex: make lab_logic_gates NUM_EPOCHS=1000"
 	@echo
-	@echo "====> lab_mesa_test -> valida o código contra o exemplo numérico oficial (PDF)"
+	@echo "====> lab_mesa_test -> valida o backpropagation contra um exemplo numérico de referência"
 	@echo "      Ex: make lab_mesa_test"
 	@echo
 	@echo "====> grid_search -> executa a busca em grade de hiperparâmetros"

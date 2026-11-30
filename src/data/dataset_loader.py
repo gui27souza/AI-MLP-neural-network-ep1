@@ -3,7 +3,7 @@ import random
 
 class DatasetLoader:
     """
-    Carregador e pré-processador do dataset oficial do EP1: CARACTERES COMPLETO.
+    Carregador e pré-processador do dataset CARACTERES COMPLETO.
 
     Estrutura do Dataset (data/CARACTERES COMPLETO/):
     - Total: 1.326 amostras organizadas em 51 blocos sequenciais do alfabeto ('A' a 'Z'),
@@ -22,7 +22,7 @@ class DatasetLoader:
        - Por padrão (`stratified=True`), o corte é alinhado em múltiplos de 26 amostras
          (alfabetos inteiros), garantindo estratificação exata entre todas as letras A-Z.
        - Opcionalmente (`stratified=False`), realiza amostragem aleatória sem estratificação
-         (útil para os experimentos de parada antecipada do Slide 11).
+         (útil para medir o impacto da estratificação na parada antecipada).
     """
 
     NUM_TEST_SAMPLES: int = 130
@@ -106,7 +106,7 @@ class DatasetLoader:
             val_inputs = dev_inputs[num_train_samples:]
             val_targets = dev_targets[num_train_samples:]
         else:
-            # Amostragem aleatória sem estratificação (Slide 11)
+            # Amostragem aleatória sem estratificação
             rng = random.Random(seed)
             indices = list(range(len(dev_inputs)))
             rng.shuffle(indices)
@@ -131,10 +131,3 @@ class DatasetLoader:
             test_targets,
             class_labels,
         )
-
-# ==============================================================================
-# Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-# - Guilherme Oliveira de Souza (Nº USP: 14671388)
-# - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-# - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-# ==============================================================================

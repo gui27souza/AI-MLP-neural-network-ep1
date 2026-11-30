@@ -9,9 +9,9 @@ class Orchestrator:
     Gerencia o ciclo de treinamento da MLP:
     - Loop de épocas com embaralhamento determinístico (shuffling por época).
     - Monitoramento de Erro Quadrático Médio (MSE) e Acurácia em Treino e Validação.
-    - Parada Antecipada (Early Stopping) guiada pela minimização do MSE de Validação (Slide 11)
+    - Parada Antecipada (Early Stopping) guiada pela minimização do MSE de Validação
       ou atingimento do erro alvo (target_mse).
-    - Avaliação final no Conjunto de Teste isolado (Slide 10).
+    - Avaliação final no Conjunto de Teste isolado.
     """
 
     def __init__(
@@ -91,8 +91,7 @@ class Orchestrator:
     def _evaluate_val(self, epoch: int) -> tuple[float | None, float | None]:
         """
         Avalia o conjunto de validação e controla a Parada Antecipada (Early Stopping).
-        Conforme exigido no Slide 11 e Checklist (linha 37), o critério de melhora
-        monitora a queda do Erro Quadrático Médio de Validação (val_mse < best_val_mse).
+        O critério de melhora monitora a queda do Erro Quadrático Médio de Validação (val_mse < best_val_mse).
         """
         if not self.val_inputs or not self.val_targets:
             return None, None
@@ -204,7 +203,7 @@ class Orchestrator:
         self.duration = timedelta(seconds=self.delta_ts)
 
     def print_results(self) -> None:
-        """Exibe o sumário final do treinamento (Treino, Validação e Teste — Slide 10)."""
+        """Exibe o sumário final do treinamento (Treino, Validação e Teste)."""
         n_train = len(self.inputs)
         n_val = len(self.val_inputs) if self.val_inputs else 0
         n_test = len(self.test_inputs) if self.test_inputs else 0
@@ -239,10 +238,3 @@ class Orchestrator:
                 f"Acc = {self.test_acc * 100:.2f}%"
             )
         print("=" * 68)
-
-# ==============================================================================
-# Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-# - Guilherme Oliveira de Souza (Nº USP: 14671388)
-# - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-# - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-# ==============================================================================

@@ -184,14 +184,14 @@ def export_official_deliverables(
     eval_results: dict,
     output_dir: str,
 ) -> str:
-    """Gera os arquivos oficiais de entrega em output_dir."""
+    """Gera os artefatos de saida (pesos, historico, predicoes) em output_dir."""
     os.makedirs(output_dir, exist_ok=True)
     export_hyperparameters(raw_data, mlp, eval_results, output_dir)
     export_weights(mlp, output_dir)
     export_history(raw_data.get("metrics", {}).get("history", {}), output_dir)
     export_predictions(eval_results, output_dir)
 
-    print(f"\nArquivos oficiais de entrega gerados em: {output_dir}")
+    print(f"\nArtefatos de saida gerados em: {output_dir}")
     print("  - hiperparametros.txt")
     print("  - pesos_iniciais.csv (+ pesos_iniciais_V.csv, pesos_iniciais_W.csv)")
     print("  - pesos_finais.csv (+ pesos_finais_V.csv, pesos_finais_W.csv)")
@@ -199,10 +199,3 @@ def export_official_deliverables(
     print("  - saidas_teste_continuas.csv")
     print("  - saidas_teste_discretas.csv")
     return output_dir
-
-# ==============================================================================
-# Integrantes do Grupo (EACH-USP | Inteligência Artificial 2026):
-# - Guilherme Oliveira de Souza (Nº USP: 14671388)
-# - Paulo Rogerio Andrade de Oliveira (Nº USP: 9365783)
-# - Victor Hugo Antunes Valadares (Nº USP: 14760317)
-# ==============================================================================
